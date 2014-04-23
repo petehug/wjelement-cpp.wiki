@@ -1,0 +1,1 @@
+# wjelement-cpp: Lightweight C++ wrapper for wjelement with JSON Schema support
