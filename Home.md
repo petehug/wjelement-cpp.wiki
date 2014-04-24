@@ -191,3 +191,6 @@ The reason is that I made a small change to the instance JSON from the original 
 * **schema** A JSON pointer to the schema element that was used to validate the instance data
 * **instance** A JSON pointer to the instance data that was found to be faulty (please note that array elements are denoted with an asterix so in the error example above, the JSON pointer `#/*/male` could refer to `#/0/male` and/or `#/1/male`; using an asterix simply ensures that you don't get flooded with errors if the same error applies to each element in a very large array)
 * **message** The problem that was found.
+
+### Further Reading
+You can find code documentation here: http://www.d3.org.nz/wjelement-cpp/
