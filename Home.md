@@ -173,7 +173,7 @@ Let's look at the example above.
 6. Parse the data.
 7. Get the schema to validate the data. If errors were found, write these to cout and stop (note it is our responsibility to discard the errors to avoid leaks).
 
-Note that we do not need to worry about discarding a schema if the meat schema successfully validated it.
+Note that we do not need to worry about discarding a schema if the meta schema successfully validated it.
 
 If you run the example above, you will get this output:
 
