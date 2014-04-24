@@ -6,7 +6,7 @@ wjelement-cpp provides a simple, lightweight wrapper around the excellent wjelem
 
 While wjelement is fast and memory-efficiency, this C++ wrapper makes it far more convenient to use and the code is easier to read.
 
-The WJPP::Node class is to wjelement-cpp what WJElement (a pointer to a WJElementPublic structure) is to wjelement. You can pass a WJElement to a WJPP::Node constructor and you now have a C++ interface.
+The `WJPP::Node` class is to wjelement-cpp what `WJElement` (a pointer to a `WJElementPublic struct`) is to wjelement. You can pass a `WJElement` to a `WJPP::Node` constructor and you now have a C++ interface.
 
 Here is a simple example:
 
