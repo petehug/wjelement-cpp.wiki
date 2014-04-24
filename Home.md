@@ -133,7 +133,7 @@ Here a version of the example shown above which uses schema validation:
         schema.validateInstance(people, errors);
         if (errors)
         {
-          cout << "Errors in instance:" << endl;
+          cout << "Errors in instance:";
           errors.dump(cout);
           errors.discard();
         }
