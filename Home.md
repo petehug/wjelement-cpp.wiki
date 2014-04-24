@@ -75,7 +75,7 @@ wjelement-cpp does not use or even honour wjelement like selectors:
 * JSON schema based operations
 
 ## JSON Schema draft 04 support
-wjelement-cpp supports the JSON Schema draft 04. In the test folder you'll find a draf4-tests subfolder with all the test cases shipped with draft 04. In the tests folder itself, you will find a wjelement-cpp client application which simply processes all the test cases and prints the result to std::cout.
+wjelement-cpp supports the JSON Schema draft 04. In the test folder you'll find a draf4-tests subfolder with all the test cases shipped with draft 04. In the test folder itself, you will find wjelement-test (a wjelement-cpp client application) which simply processes all the test cases in draf4-tests and prints the result to std::cout.
 
 ### Cache
 `WJPP::Cache` is a singleton class which is responsible for storing schema details. The only instance of the class is created when you first request the singleton via `Cache::GetCache()`. During construction of the only singleton class instance, two schemas are created:
@@ -83,9 +83,9 @@ wjelement-cpp supports the JSON Schema draft 04. In the test folder you'll find 
 * the draft 04 meta schema (accessible via `cache.getMetaSchema()`)
 * an empty schema (accessible via `cache.getEmptySchema()`)
 
-These schemas are hard coded into wjelement-cpp. The draft 04 meta schema allows you to load and validate draft 04 compliant schemas which can the be used to validate instance data.
+These schemas are hard coded into wjelement-cpp. The draft 04 meta schema allows you to load and validate draft 04 compliant schemas which can then be used to validate instance data.
 
-Here a version of the example shown above which uses schema validation:
+Here is a version of the example shown above which uses schema validation:
 
     #include <wjelement++.h>
     #include <iostream>
