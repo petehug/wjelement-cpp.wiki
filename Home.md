@@ -122,7 +122,7 @@ Here a version of the example shown above which uses schema validation:
 
       if (errors)
       {
-        cout << "Errors in schema:" << endl;
+        cout << "Errors in schema:";
         errors.dump(cout);
         errors.discard();
       }
@@ -163,17 +163,6 @@ Here a version of the example shown above which uses schema validation:
       }
     }
 
-I made a subtle little change to the instance JSON in that I changed the first persons "male" value from true to "yes" simply to demonstrate how the schema mechanism works. If you run the code above, you should get the message:
-
-    Errors in instance:
-    [
-      {
-        "schema":"#/items/properties/male",
-        "instance":"#/*/male",
-        "message":"expecting type boolean but found type string"
-      }
-    ]
-
 Let's look at the example above.
 
 1. We obtain a reference to the global cache by calling Cache::GetCache. We should really provide a loader function as argument the first time we obtain the Cache. The loader function would then be called by the cache to load an external resource if it wasn't in the cache already.
@@ -185,3 +174,20 @@ Let's look at the example above.
 7. Get the schema to validate the data. If errors were found, write these to cout and stop (note it is our responsibility to discard the errors to avoid leaks).
 
 Note that we do not need to worry about discarding a schema if the meat schema successfully validated it.
+
+If you run the example above, you will get this output:
+
+    Errors in instance:
+    [
+      {
+        "schema":"#/items/properties/male",
+        "instance":"#/*/male",
+        "message":"expecting type boolean but found type string"
+      }
+    ]
+
+The reason is that I made a small change to the instance JSON from the original example: I changed the first persons "male" value from true to "yes". This of course violates the schema which demands that property "male" is a boolean. Errors always have these properties:
+
+* **schema** A JSON pointer to the schema element that was used to validate the instance data
+* **instance** A JSON pointer to the instance data that was found to be faulty (please note that array elements are denoted with an asterix so in the error example above, the JSON pointer `#/*/male` could refer to `#/0/male` and/or `#/1/male`; using an asterix simply ensures that you don't get flooded with errors if the same error applies to each element in a very large array)
+* **message** The problem that was found.
