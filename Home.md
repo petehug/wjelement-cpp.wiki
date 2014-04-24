@@ -44,19 +44,144 @@ Here is a simple example:
 
 The WJPP::Node class simply wraps a WJElement. It is therefore highly efficient to pass a Node by value.
 
+### NULL Node
 The wjelement library functions often return a WJElement which may be NULL. wjelement-cpp has many methods which return a Node even though the operation may potentially fail. For example, operator[](char*name) returns the Node of an object with the given name. So what happens if the message is sent to an Node which is not an object or the object doesn't have a property with the given name? The Node returned will wrap a NULL WJElement and therefore, operator!() will return true.
 
 This allows you to write code like:
 
     Node x  = people[2]["children"]["partner"]["age"];
     if (x) { /* we'll never get here because x is NULL (or more correctly wraps a NULL WJElement) */}
+    if (!x) { /* we end up in here */}
 
 This won't throw an exception even though people[2] already returns a Node that wraps a NULL WJElement.
 
+### Selectors
 wjelement-cpp does not use or even honour wjelement like selectors:
 
     people["[1].children"];  // returns a NULL Node
     people[1]["children"];   // fine
 
+### Iterators
 WJPP::Node implements a simple C++ standard library like non-const forward iterator. It works on all nodes, but unless the Node wraps an array or object, WJPP::Node::begin() will always return the same as WJPP::Node::end(). The iterator is the most efficient way to process each element in a collection. 
 
+### Exceptions
+WJPP::Node rarely throws _std::runtime_error_ exceptions. Exceptions may be raised when you...
+
+* parse JSON
+* attach/detach a node
+* add a node to a node that already has that property
+* add a Node to a Node that is neither an array nor an object
+* request a value that is not compatible with the Node's type (for example Node is string and you send a  getBool() message)
+* JSON schema based operations
+
+## JSON Schema draft 04 support
+wjelement-cpp supports the JSON Schema draft 04. In the test folder you'll find a draf4-tests subfolder with all the test cases shipped with draft 04. In the tests folder itself, you will find a wjelement-cpp client application which simply processes all the test cases and prints the result to std::cout.
+
+### Cache
+WJPP::Cache is a singleton class which is responsible for storing schema details. The only instance of the class is created when you first request the singleton via Cache::GetCache(). During construction of the only singleton class instance, two schemas are created:
+
+* the draft 04 meta schema (accessible via cache.getMetaSchema())
+* an empty schema (accessible via cache.getEmptySchema())
+
+These schemas are hard coded into wjelement-cpp. The draft 04 meta schema allows you to load and validate draft 04 compliant schemas which can the be used to validate instance data.
+
+Here a version of the example shown above which uses schema validation:
+
+    #include <wjelement++.h>
+    #include <iostream>
+    
+    using namespace WJPP;
+    using namespace std;
+    
+    int main(int argc, char** argv)
+    {
+      Cache&        cache = Cache::GetCache();
+      string        strSchema=
+        "{\n"
+        "\t\"$schema\": \"http://json-schema.org/draft-04/schema#\",\n"
+        "\t\"type\": \"array\",\n"
+        "\t\"items\": {\n"
+        "\t\t\"type\": \"object\",\n"
+        "\t\t\"properties\": {\n"
+        "\t\t\t\"name\": { \"type\": \"string\" },\n"
+        "\t\t\t\"age\": { \"type\": \"integer\" },\n"
+        "\t\t\t\"male\": { \"type\": \"boolean\" },\n"
+        "\t\t\t\"partner\": { \"type\": \"string\" },\n"
+        "\t\t\t\"children\": { \n"
+        "\t\t\t\t\"type\": \"array\",\n"
+        "\t\t\t\t\"items\": { \"type\": \"string\" },\n"
+        "\t\t\t\t\"uniqueItems\": true\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}\n"
+        "}\n";
+
+      Node errors;
+      Node schema = Node::parseJson(strSchema);
+      cache.getMetaSchema().validateInstance(schema, errors);
+
+      if (errors)
+      {
+        cout << "Errors in schema:" << endl;
+        errors.dump(cout);
+        errors.discard();
+      }
+      else
+      {
+        Node people = Node::parseJson("[{\"name\":\"john\",\"male\":\"yes\",\"children\":[\"mary\",\"anna\",\"josh\"],\"age\":40,\"partner\":\"rosie\"},{\"name\":\"rosie\",\"male\":false,\"children\":[\"mary\",\"anna\",\"josh\"],\"age\":37,\"partner\":\"john\"}]");
+
+        schema.validateInstance(people, errors);
+        if (errors)
+        {
+          cout << "Errors in instance:" << endl;
+          errors.dump(cout);
+          errors.discard();
+        }
+        else
+        {
+          for (Node::iterator i = people.begin(); i != people.end(); i++)
+          {
+            Node person = *i;
+
+            cout << "===============================================================================" << endl;
+            cout << "Name:     " << person["name"] << endl;
+            cout << "Age:      " << person["age"] << endl;
+            cout << "Sex:      " << (person["male"].getBool() ? "male" : "female") << endl;
+            cout << "Partner:  " << person["partner"] << endl;
+            cout << "Kids:     ";
+
+            Node kids = person["children"];
+
+            for (Node::iterator j = kids.begin(); j != kids.end(); j++)
+              cout << *j << " ";
+
+            cout << endl;
+          }
+        }
+
+        people.discard();
+      }
+    }
+
+I made a subtle little change to the instance JSON in that I changed the first persons "male" value from true to "yes" simply to demonstrate how the schema mechanism works. If you run the code above, you should get the message:
+
+    Errors in instance:
+    [
+      {
+        "schema":"#/items/properties/male",
+        "instance":"#/*/male",
+        "message":"expecting type boolean but found type string"
+      }
+    ]
+
+Let's look at the example above.
+
+1. We obtain a reference to the global cache by calling Cache::GetCache. We should really provide a loader function as argument the first time we obtain the Cache. The loader function would then be called by the cache to load an external resource if it wasn't in the cache already.
+2. Declare strSchema which holds the hard coded draft-04 compliant JSON schema for the data.
+3. Declare an errors node which is NULL initially.
+4. Parse the schemas JSON.
+5. Get the meta schema from the cache to validate the parsed schema and store potential errors in errors node. If we find errors we print them to cout and stop (note it is our responsibility to discard the errors to avoid leaks).
+6. Parse the data.
+7. Get the schema to validate the data. If errors were found, write these to cout and stop (note it is our responsibility to discard the errors to avoid leaks).
+
+Note that we do not need to worry about discarding a schema if the meat schema successfully validated it.
