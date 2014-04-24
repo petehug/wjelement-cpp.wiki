@@ -45,7 +45,7 @@ Here is a simple example:
 The WJPP::Node class simply wraps a WJElement. It is therefore highly efficient to pass a Node by value.
 
 ### NULL Node
-The wjelement library functions often return a WJElement which may be NULL. wjelement-cpp has many methods which return a Node even though the operation may potentially fail. For example, operator[](char*name) returns the Node of an object with the given name. So what happens if the message is sent to an Node which is not an object or the object doesn't have a property with the given name? The Node returned will wrap a NULL WJElement and therefore, operator!() will return true.
+The wjelement library functions often return a WJElement which may be NULL. wjelement-cpp has many methods which return a Node even though the operation may potentially fail. For example, `operator[](char*name)` returns the Node of an object with the given name. So what happens if the message is sent to an Node which is not an object or the object doesn't have a property with the given name? The Node returned will wrap a NULL WJElement and therefore, `operator!()` will return true.
 
 This allows you to write code like:
 
@@ -62,26 +62,26 @@ wjelement-cpp does not use or even honour wjelement like selectors:
     people[1]["children"];   // fine
 
 ### Iterators
-WJPP::Node implements a simple C++ standard library like non-const forward iterator. It works on all nodes, but unless the Node wraps an array or object, WJPP::Node::begin() will always return the same as WJPP::Node::end(). The iterator is the most efficient way to process each element in a collection. 
+`WJPP::Node` implements a simple C++ standard library like non-const forward iterator. It works on all nodes, but unless the Node wraps an array or object, `WJPP::Node::begin()` will always return the same as `WJPP::Node::end()`. The iterator is the most efficient way to process each element in a collection. 
 
 ### Exceptions
-WJPP::Node rarely throws _std::runtime_error_ exceptions. Exceptions may be raised when you...
+`WJPP::Node` rarely throws `std::runtime_error` exceptions. Exceptions may be raised when you...
 
 * parse JSON
 * attach/detach a node
 * add a node to a node that already has that property
 * add a Node to a Node that is neither an array nor an object
-* request a value that is not compatible with the Node's type (for example Node is string and you send a  getBool() message)
+* request a value that is not compatible with the Node's type (for example Node is string and you send a  `getBool()` message)
 * JSON schema based operations
 
 ## JSON Schema draft 04 support
 wjelement-cpp supports the JSON Schema draft 04. In the test folder you'll find a draf4-tests subfolder with all the test cases shipped with draft 04. In the tests folder itself, you will find a wjelement-cpp client application which simply processes all the test cases and prints the result to std::cout.
 
 ### Cache
-WJPP::Cache is a singleton class which is responsible for storing schema details. The only instance of the class is created when you first request the singleton via Cache::GetCache(). During construction of the only singleton class instance, two schemas are created:
+`WJPP::Cache` is a singleton class which is responsible for storing schema details. The only instance of the class is created when you first request the singleton via `Cache::GetCache()`. During construction of the only singleton class instance, two schemas are created:
 
-* the draft 04 meta schema (accessible via cache.getMetaSchema())
-* an empty schema (accessible via cache.getEmptySchema())
+* the draft 04 meta schema (accessible via `cache.getMetaSchema()`)
+* an empty schema (accessible via `cache.getEmptySchema()`)
 
 These schemas are hard coded into wjelement-cpp. The draft 04 meta schema allows you to load and validate draft 04 compliant schemas which can the be used to validate instance data.
 
